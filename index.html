@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5C1A2A">
+<title>Le calendrier gourmand de Jeremy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bordeaux:#5C1A2A;
+    --bordeaux-fonce:#43121F;
+    --bordeaux-clair:#7C2E40;
+    --creme:#FAF4E8;
+    --ivoire:#FFFDF6;
+    --dore:#C6A24E;
+    --dore-clair:#E4CD92;
+    --dore-pale:#F4E9CD;
+    --brun:#4A2E1F;
+    --brun-doux:#7A5B45;
+    --sapin:#2F5D46;
+    --vert-ok:#2F7A4D;
+    --rouge-ko:#A63232;
+    --ombre:0 4px 14px rgba(67,18,31,.12);
+    --ombre-forte:0 8px 26px rgba(67,18,31,.22);
+    --rayon:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Nunito',system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(circle at 12% 6%, rgba(198,162,78,.14), transparent 34%),
+      radial-gradient(circle at 88% 12%, rgba(47,93,70,.10), transparent 30%),
+      radial-gradient(circle at 50% 100%, rgba(92,26,42,.08), transparent 45%),
+      var(--creme);
+    color:var(--brun);
+    min-height:100vh;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .flocons{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flocons span{position:absolute;top:-40px;color:var(--dore);opacity:.35;font-size:18px;animation:chute 11s linear infinite}
+  .flocons span:nth-child(2n){color:var(--sapin);opacity:.22;animation-duration:15s;animation-delay:3s}
+  .flocons span:nth-child(3n){animation-duration:19s;animation-delay:7s;font-size:13px}
+  @keyframes chute{to{transform:translateY(115vh) rotate(340deg)}}
+
+  header{
+    position:relative;z-index:1;
+    background:linear-gradient(160deg,var(--bordeaux-fonce),var(--bordeaux) 60%,var(--bordeaux-clair));
+    color:var(--ivoire);
+    padding:26px 18px 22px;
+    border-radius:0 0 26px 26px;
+    box-shadow:var(--ombre-forte);
+    text-align:center;
+  }
+  header .sapin{color:var(--dore-clair);letter-spacing:8px;font-size:13px;margin-bottom:8px}
+  h1{
+    font-family:'Playfair Display',Georgia,serif;
+    font-size:clamp(24px,6.4vw,34px);
+    margin:0 0 6px;line-height:1.2;font-weight:700;
+  }
+  header .sous-titre{font-size:14px;color:var(--dore-clair);font-style:italic;font-family:'Playfair Display',serif}
+
+  main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 14px 60px}
+  .carte{
+    background:var(--ivoire);
+    border:1px solid var(--dore-pale);
+    border-radius:var(--rayon);
+    box-shadow:var(--ombre);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .titre-section{
+    font-family:'Playfair Display',serif;
+    font-size:20px;color:var(--bordeaux);margin:4px 0 12px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .titre-section .etoile{color:var(--dore)}
+
+  .barre-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .bouton{
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:15px;
+    border:none;border-radius:12px;padding:12px 18px;min-height:46px;
+    cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    box-shadow:var(--ombre);transition:transform .08s ease,opacity .15s ease;
+  }
+  .bouton:active{transform:scale(.97)}
+  .bouton-principal{background:var(--bordeaux);color:var(--ivoire)}
+  .bouton-secondaire{background:var(--ivoire);color:var(--bordeaux);border:1.5px solid var(--dore)}
+  .bouton-or{background:linear-gradient(140deg,var(--dore),var(--dore-clair));color:var(--bordeaux-fonce)}
+  .bouton-sapin{background:var(--sapin);color:var(--ivoire)}
+  .bouton-danger{background:var(--ivoire);color:var(--rouge-ko);border:1.5px solid var(--rouge-ko)}
+  .bouton:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+
+  .grille-calendrier{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  }
+  .case{
+    position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+    border:2px solid transparent;cursor:pointer;padding:0;width:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--ivoire);box-shadow:var(--ombre);
+    font-family:'Nunito',sans-serif;
+  }
+  .case .numero{font-family:'Playfair Display',serif;font-weight:700;font-size:22px;color:var(--bordeaux);line-height:1}
+  .case .badge{font-size:10px;margin-top:3px;color:var(--brun-doux);font-weight:700;letter-spacing:.3px}
+  .case .miniature{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .case .voile-numero{
+    position:absolute;bottom:0;left:0;right:0;
+    background:linear-gradient(transparent,rgba(67,18,31,.82));
+    color:var(--ivoire);font-size:12px;font-weight:800;
+    padding:10px 0 3px;text-align:center;
+  }
+  .case-vierge{border-color:var(--dore-pale);background:repeating-linear-gradient(45deg,var(--ivoire),var(--ivoire) 8px,#FBF6EA 8px,#FBF6EA 16px)}
+  .case-vierge .numero{color:var(--brun-doux)}
+  .case-en-cours{border-color:var(--dore);box-shadow:0 0 0 3px rgba(198,162,78,.22),var(--ombre)}
+  .case-complete{border-color:var(--dore)}
+  .case-complete .note-case{
+    position:absolute;top:5px;right:5px;background:var(--dore);color:var(--bordeaux-fonce);
+    font-size:11px;font-weight:800;border-radius:9px;padding:2px 7px;
+  }
+  .case-verrouillee{border-color:#C9BBAE;filter:saturate(.75)}
+  .case-verrouillee .cadenas{position:absolute;top:5px;left:5px;font-size:13px}
+  .case-24{
+    grid-column:span 4;aspect-ratio:auto;min-height:78px;
+    flex-direction:row;gap:12px;justify-content:flex-start;padding:14px 16px;
+    background:linear-gradient(140deg,var(--sapin),#3E7A5C);border-color:var(--dore);
+  }
+  .case-24 .numero{font-size:30px;color:var(--dore-clair)}
+  .case-24 .libelle-24{color:var(--ivoire);font-weight:800;font-size:15px;text-align:left;line-height:1.25;flex:1}
+  .case-24 .etat-24{font-size:20px}
+
+  .avertissement{
+    position:sticky;top:0;z-index:50;background:#8E2F2F;color:#FFF;
+    padding:10px 16px;text-align:center;font-weight:700;font-size:14px;
+    box-shadow:var(--ombre-forte);
+  }
+
+  .entete-vue{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .bouton-retour{
+    background:var(--bordeaux);color:var(--ivoire);border:none;border-radius:10px;
+    min-width:44px;min-height:44px;font-size:20px;cursor:pointer;box-shadow:var(--ombre);flex-shrink:0;
+  }
+  .entete-vue h2{font-family:'Playfair Display',serif;color:var(--bordeaux);margin:0;font-size:20px;flex:1}
+
+  .zone-photo{
+    position:relative;border-radius:14px;overflow:hidden;
+    background:repeating-linear-gradient(45deg,#F6EFDF,#F6EFDF 10px,#F1E8D3 10px,#F1E8D3 20px);
+    border:1.5px dashed var(--dore);
+    min-height:200px;display:flex;align-items:center;justify-content:center;
+  }
+  .zone-photo img{width:100%;max-height:340px;object-fit:contain;display:block}
+  .zone-photo .message-photo{color:var(--brun-doux);font-style:italic;padding:20px;text-align:center}
+  .actions-photo{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .actions-photo .bouton{flex:1;min-width:150px}
+
+  .critere{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 4px;border-bottom:1px solid var(--dore-pale);
+  }
+  .critere:last-of-type{border-bottom:none}
+  .critere .nom{font-weight:700;font-size:15px}
+  .critere .plafond{font-size:12px;color:var(--brun-doux);font-weight:600}
+  .etapes{display:flex;gap:2px}
+  .etape{
+    font-size:24px;line-height:1;border:none;background:none;padding:6px 3px;cursor:pointer;
+    color:#D8CFC2;transition:transform .08s;min-width:34px;min-height:38px;
+  }
+  .etape:active{transform:scale(1.25)}
+  .etape.allumee{color:var(--dore);text-shadow:0 1px 3px rgba(198,162,78,.45)}
+  .etape:disabled{cursor:default}
+
+  .total-bloc{
+    margin-top:12px;text-align:center;background:linear-gradient(140deg,var(--dore-pale),#F9F1DC);
+    border:1.5px solid var(--dore);border-radius:14px;padding:14px;
+  }
+  .total-bloc .libelle{font-size:13px;letter-spacing:2px;font-weight:800;color:var(--brun-doux)}
+  .total-bloc .valeur{
+    font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--bordeaux);line-height:1.1;
+  }
+
+  .minuteur{
+    display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;
+    background:var(--ivoire);border:1.5px solid var(--dore-pale);border-radius:12px;
+    padding:10px 12px;font-weight:700;font-size:14px;margin-bottom:10px;
+  }
+  .minuteur.verrouille{border-color:#C9BBAE;color:var(--brun-doux);font-style:italic}
+  .minuteur .sablier{font-size:17px}
+
+  .rang-ligne{
+    display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;
+    background:var(--ivoire);border:1px solid var(--dore-pale);margin-bottom:9px;
+  }
+  .rang-num{
+    font-family:'Playfair Display',serif;font-weight:700;font-size:18px;color:var(--dore);
+    min-width:40px;text-align:center;flex-shrink:0;
+  }
+  .rang-photo{width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--dore-pale)}
+  .rang-photo-vide{
+    width:52px;height:52px;border-radius:10px;flex-shrink:0;background:var(--dore-pale);
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+  }
+  .rang-infos{flex:1;min-width:0}
+  .rang-case{font-weight:800;color:var(--bordeaux);font-size:14.5px}
+  .rang-note{font-size:13px;color:var(--brun-doux);font-weight:700}
+  .rang-patissier{
+    font-size:13px;color:var(--brun-doux);font-style:italic;margin-top:2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  .progression{
+    background:var(--ivoire);border:1.5px solid var(--dore-pale);border-radius:12px;
+    padding:10px 14px;font-weight:800;color:var(--bordeaux);text-align:center;margin-bottom:12px;
+  }
+  .barre-progression{height:8px;background:var(--dore-pale);border-radius:6px;overflow:hidden;margin-top:8px}
+  .barre-progression > div{height:100%;background:linear-gradient(90deg,var(--dore),var(--dore-clair));transition:width .3s}
+
+  .liste-noms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .puce-nom{
+    border:1.5px solid var(--dore);background:var(--ivoire);color:var(--brun);
+    border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;
+    font-family:'Nunito',sans-serif;min-height:44px;
+  }
+  .puce-nom.choisi{background:var(--bordeaux);color:var(--ivoire)}
+  .puce-nom.epuise{
+    text-decoration:line-through;opacity:.42;cursor:not-allowed;border-color:#C9BBAE;background:#F3EDE2;
+  }
+  .puce-nom .reste{font-size:11px;display:block;text-align:center;color:var(--brun-doux);font-weight:700}
+  .puce-nom.choisi .reste{color:var(--dore-clair)}
+
+  .emplacement{
+    display:flex;align-items:center;gap:10px;background:var(--ivoire);
+    border:1.5px solid var(--dore-pale);border-radius:12px;padding:9px 10px;margin-bottom:8px;
+    cursor:pointer;transition:border-color .15s,box-shadow .15s;
+  }
+  .emplacement.cible{border-color:var(--dore);box-shadow:0 0 0 3px rgba(198,162,78,.25)}
+  .emplacement.survol{border-color:var(--bordeaux);background:var(--dore-pale)}
+  .emp-photo{width:44px;height:44px;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--dore-pale)}
+  .emp-vide-photo{
+    width:44px;height:44px;border-radius:9px;flex-shrink:0;background:var(--dore-pale);
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .emp-infos{flex:1;min-width:0}
+  .emp-titre{font-weight:800;color:var(--bordeaux);font-size:14px}
+  .emp-sous{font-size:12px;color:var(--brun-doux)}
+  .emp-nom{
+    font-weight:800;font-size:14px;color:var(--sapin);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .emp-vide{font-style:italic;color:#B7A993;font-size:13px;font-weight:600}
+  .emp-retirer{
+    border:none;background:none;font-size:19px;color:var(--rouge-ko);cursor:pointer;
+    padding:8px;min-width:38px;min-height:38px;flex-shrink:0;
+  }
+
+  .resultat-final{
+    text-align:center;font-family:'Playfair Display',serif;font-size:27px;font-weight:700;
+    color:var(--bordeaux);background:linear-gradient(140deg,var(--dore-pale),#FBF3DD);
+    border:2px solid var(--dore);border-radius:16px;padding:20px 12px;margin-bottom:14px;
+  }
+  .resultat-final .petit{font-family:'Nunito',sans-serif;font-size:14px;color:var(--brun-doux);font-weight:700;margin-top:6px}
+  .correction-ligne{border-left:5px solid var(--brun-doux)}
+  .correction-ligne.bonne{border-left-color:var(--vert-ok);background:#F1F8F2}
+  .correction-ligne.mauvaise{border-left-color:var(--rouge-ko);background:#FBF1F0}
+  .correction-verdict{font-weight:800;font-size:12px;letter-spacing:1px}
+  .bonne .correction-verdict{color:var(--vert-ok)}
+  .mauvaise .correction-verdict{color:var(--rouge-ko)}
+
+  .feuille-fond{
+    position:fixed;inset:0;background:rgba(67,18,31,.5);z-index:80;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .feuille{
+    background:var(--ivoire);width:100%;max-width:560px;max-height:78vh;overflow-y:auto;
+    border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+    box-shadow:var(--ombre-forte);
+  }
+  .feuille h3{
+    font-family:'Playfair Display',serif;color:var(--bordeaux);margin:0 0 4px;font-size:19px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .feuille .fermer{border:none;background:none;font-size:24px;color:var(--brun-doux);cursor:pointer;padding:6px 10px}
+  .feuille .sous{font-size:13px;color:var(--brun-doux);margin-bottom:12px}
+  .feuille-item{
+    width:100%;text-align:left;border:1.5px solid var(--dore-pale);background:var(--ivoire);
+    border-radius:12px;padding:12px 14px;margin-bottom:8px;font-family:'Nunito',sans-serif;
+    font-size:15px;font-weight:700;color:var(--brun);cursor:pointer;min-height:48px;
+  }
+  .feuille-item:disabled{text-decoration:line-through;opacity:.4;cursor:not-allowed}
+  .feuille-item .reste{display:block;font-size:12px;color:var(--brun-doux);font-weight:600}
+
+  .note-info{font-size:13px;color:var(--brun-doux);line-height:1.5;margin:8px 0}
+  .sep-etoiles{text-align:center;color:var(--dore);letter-spacing:6px;margin:4px 0 10px;font-size:13px}
+  footer{
+    text-align:center;color:var(--brun-doux);font-size:12px;padding:8px 14px 26px;
+    position:relative;z-index:1;font-style:italic;
+  }
+  @media (min-width:700px){ main{max-width:640px} }
+</style>
+</head>
+<body>
+
+<div class="flocons" aria-hidden="true">
+  <span style="left:6%">❄</span><span style="left:18%">✦</span><span style="left:30%">❄</span>
+  <span style="left:44%">✦</span><span style="left:58%">❄</span><span style="left:70%">✦</span>
+  <span style="left:82%">❄</span><span style="left:93%">✦</span>
+</div>
+
+<div id="avertissement-sauvegarde" class="avertissement" hidden>
+  ⚠️ La dernière sauvegarde a échoué. Les dernières modifications ne sont pas enregistrées : vérifie l'espace de stockage de l'appareil puis réessaie.
+</div>
+
+<header>
+  <div class="sapin">❄ 🎄 ❄</div>
+  <h1>Le calendrier gourmand<br>de Jeremy</h1>
+  <div class="sous-titre">23 pâtisseries, 20 points, un classement… et un jeu de pâtissiers</div>
+</header>
+
+<main>
+
+  <section id="vue-calendrier">
+    <div class="carte">
+      <div class="titre-section"><span class="etoile">✦</span> Calendrier de l'Avent</div>
+      <p class="note-info">Ouvre les cases dans l'ordre qui te plaît : chaque case numérotée correspond à une pâtisserie dégustée. Tu as 24 heures après la première ouverture d'une case pour noter et photographier, ensuite la fiche se verrouille définitivement (mais reste consultable).</p>
+      <div id="grille-calendrier" class="grille-calendrier"></div>
+    </div>
+    <div class="carte">
+      <div class="titre-section"><span class="etoile">✦</span> Sauvegarde</div>
+      <p class="note-info">Toutes les données (notes, photos, associations, résultats) sont enregistrées automatiquement dans l'appareil, sans aucune remise à zéro. Tu peux exporter une sauvegarde complète dans un fichier, puis la réimporter si besoin.</p>
+      <div class="barre-actions">
+        <button type="button" id="bouton-exporter" class="bouton bouton-secondaire">⬇️ Exporter</button>
+        <button type="button" id="bouton-importer" class="bouton bouton-secondaire">⬆️ Importer</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="vue-fiche" hidden></section>
+
+  <section id="vue-case24" hidden></section>
+  <section id="vue-classement" hidden></section>
+  <section id="vue-jeu" hidden></section>
+  <section id="vue-resultats" hidden></section>
+
+</main>
+
+<footer>❄ Fait avec gourmandise pour Jeremy ❄</footer>
+
+<input type="file" id="champ-photo-camera" accept="image/*" capture="environment" hidden>
+<input type="file" id="champ-photo-import" accept="image/*" hidden>
+<input type="file" id="champ-import-sauvegarde" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+
+/* ============================================================
+   CONSTANTES
+   ============================================================ */
+
+const NOM_BASE = "calendrier-gourmand-jeremy";
+const VERSION_BASE = 1;
+const DUREE_MODIFIABLE_MS = 24 * 60 * 60 * 1000;
+const NOMBRE_CASES = 24;
+const NOMBRE_DEGUSTATIONS = 23;
+
+const CRITERES = [
+  { id: "chocolat",     label: "Chocolat",          max: 5 },
+  { id: "guimauve",     label: "Guimauve",          max: 5 },
+  { id: "equilibre",    label: "Équilibre du goût", max: 5 },
+  { id: "esthetique",   label: "Esthétique",        max: 2 },
+  { id: "gourmandise",  label: "Gourmandise",       max: 3 }
+];
+
+const ETAT_VIERGE = "vierge";
+const ETAT_EN_COURS = "en_cours";
+const ETAT_COMPLETE = "complete";
+const ETAT_VERROUILLEE = "verrouillee";
+
+/* ============================================================
+   ÉTAT EN MÉMOIRE (miroir d'IndexedDB, jamais source de vérité)
+   ============================================================ */
+
+const etat = {
+  base: null,
+  cases: {},
+  jeu: {
+    id: "jeu",
+    ordreNoms: null,
+    associations: {},
+    valide: false,
+    score: null,
+    resultats: null
+  }
+};
+
+let caseAffichee = null;
+let nomSelectionne = null;
+let minuteur = null;
+let signatureGrille = "";
+const urlPhotos = {};
+
+/* ============================================================
+   INDEXEDDB : OUVERTURE, LECTURE, ÉCRITURE
+   ============================================================ */
+
+function ouvrirBase() {
+  return new Promise((resoudre, rejeter) => {
+    const demande = indexedDB.open(NOM_BASE, VERSION_BASE);
+    demande.onupgradeneeded = (evenement) => {
+      const base = evenement.target.result;
+      if (!base.objectStoreNames.contains("cases")) {
+        base.createObjectStore("cases", { keyPath: "numero" });
+      }
+      if (!base.objectStoreNames.contains("jeu")) {
+        base.createObjectStore("jeu", { keyPath: "id" });
+      }
+    };
+    demande.onsuccess = () => resoudre(demande.result);
+    demande.onerror = () => rejeter(demande.error);
+    demande.onblocked = () => rejeter(new Error("Base bloquée par un autre onglet"));
+  });
+}
+
+function lireToutMagasin(nomMagasin) {
+  return new Promise((resoudre, rejeter) => {
+    try {
+      const magasin = etat.base.transaction(nomMagasin, "readonly").objectStore(nomMagasin);
+      const demande = magasin.getAll();
+      demande.onsuccess = () => resoudre(demande.result || []);
+      demande.onerror = () => rejeter(demande.error);
+    } catch (erreur) {
+      rejeter(erreur);
+    }
+  });
+}
+
+function enregistrerDansMagasin(nomMagasin, valeur) {
+  return new Promise((resoudre, rejeter) => {
+    try {
+      const magasin = etat.base.transaction(nomMagasin, "readwrite").objectStore(nomMagasin);
+      const demande = magasin.put(valeur);
+      demande.onsuccess = () => resoudre(true);
+      demande.onerror = () => rejeter(demande.error || new Error("Écriture impossible"));
+    } catch (erreur) {
+      rejeter(erreur);
+    }
+  });
+}
+
+function signalerEchecSauvegarde(erreur) {
+  console.error("Échec de sauvegarde IndexedDB :", erreur);
+  document.getElementById("avertissement-sauvegarde").hidden = false;
+}
+
+function masquerAvertissementSauvegarde() {
+  document.getElementById("avertissement-sauvegarde").hidden = true;
+}
+
+/* ============================================================
+   DONNÉES : CHARGEMENT, SAUVEGARDE, NORMALISATION
+   ============================================================ */
+
+function caseParDefaut(numero) {
+  return {
+    numero: numero,
+    ouverture: null,
+    notes: { chocolat: 0, guimauve: 0, equilibre: 0, esthetique: 0, gourmandise: 0 },
+    photo: null,
+    typePhoto: null,
+    nomPhoto: null,
+    termine: false
+  };
+}
+
+function normaliserCase(enregistrement, numero) {
+  const defaut = caseParDefaut(numero);
+  if (!enregistrement) return defaut;
+  return {
+    numero: numero,
+    ouverture: typeof enregistrement.ouverture === "string" ? enregistrement.ouverture : defaut.ouverture,
+    notes: Object.assign({}, defaut.notes, enregistrement.notes || {}),
+    photo: enregistrement.photo instanceof Blob ? enregistrement.photo : null,
+    typePhoto: enregistrement.typePhoto || null,
+    nomPhoto: enregistrement.nomPhoto || null,
+    termine: enregistrement.termine === true
+  };
+}
+
+function normaliserJeu(enregistrement) {
+  const defaut = {
+    id: "jeu",
+    ordreNoms: null,
+    associations: {},
+    valide: false,
+    score: null,
+    resultats: null
+  };
+  if (!enregistrement) return defaut;
+  return {
+    id: "jeu",
+    ordreNoms: Array.isArray(enregistrement.ordreNoms) ? enregistrement.ordreNoms : defaut.ordreNoms,
+    associations: (enregistrement.associations && typeof enregistrement.associations === "object")
+      ? enregistrement.associations : defaut.associations,
+    valide: enregistrement.valide === true,
+    score: typeof enregistrement.score === "number" ? enregistrement.score : defaut.score,
+    resultats: Array.isArray(enregistrement.resultats) ? enregistrement.resultats : defaut.resultats
+  };
+}
+
+async function chargerDonnees() {
+  const lignesCases = await lireToutMagasin("cases");
+  etat.cases = {};
+  for (let numero = 1; numero <= NOMBRE_DEGUSTATIONS; numero++) {
+    const trouve = lignesCases.find((c) => c && Number(c.numero) === numero);
+    etat.cases[numero] = normaliserCase(trouve, numero);
+  }
+  const lignesJeu = await lireToutMagasin("jeu");
+  const jeuBrut = lignesJeu.find((j) => j && j.id === "jeu");
+  etat.jeu = normaliserJeu(jeuBrut);
+}
+
+async function sauvegarderCase(numero) {
+  try {
+    await enregistrerDansMagasin("cases", etat.cases[numero]);
+    masquerAvertissementSauvegarde();
+  } catch (erreur) {
+    signalerEchecSauvegarde(erreur);
+  }
+}
+
+async function sauvegarderJeu() {
+  try {
+    await enregistrerDansMagasin("jeu", etat.jeu);
+    masquerAvertissementSauvegarde();
+  } catch (erreur) {
+    signalerEchecSauvegarde(erreur);
+  }
+}
+
+function nomsConfigurationValides() {
+  return new Set(listePatisseries().map((numero) => configurationPatisseries[numero]));
+}
+
+async function nettoyerJeuIncoherent() {
+  const nomsValides = nomsConfigurationValides();
+  let modifie = false;
+  for (const cle of Object.keys(etat.jeu.associations)) {
+    const numero = Number(cle);
+    if (!(numero >= 1 && numero <= NOMBRE_DEGUSTATIONS) || !nomsValides.has(etat.jeu.associations[cle])) {
+      delete etat.jeu.associations[cle];
+      modifie = true;
+    }
+  }
+  const nomsConfig = [...nomsValides];
+  if (Array.isArray(etat.jeu.ordreNoms)) {
+    const filtree = etat.jeu.ordreNoms.filter((nom) => nomsValides.has(nom));
+    for (const nom of nomsConfig) {
+      if (!filtree.includes(nom)) filtree.push(nom);
+    }
+    if (filtree.length !== etat.jeu.ordreNoms.length || filtree.some((nom, i) => nom !== etat.jeu.ordreNoms[i])) {
+      etat.jeu.ordreNoms = filtree;
+      modifie = true;
+    }
+  }
+  if (modifie) await sauvegarderJeu();
+}
+
+/* ============================================================
+   NOTES ET TOTALS (BARÈME SUR 20)
+   ============================================================ */
+
+function calculerTotal(notes) {
+  if (!notes) return 0;
+  let total = 0;
+  for (const critere of CRITERES) {
+    const valeur = Number(notes[critere.id]);
+    if (Number.isFinite(valeur)) total += Math.max(0, Math.min(critere.max, valeur));
+  }
+  return total;
+}
+
+function totalCase(numero) {
+  return calculerTotal((etat.cases[numero] || {}).notes);
+}
+
+function noteInchangee(notes) {
+  notes = notes || {};
+  return CRITERES.every((critere) => !notes[critere.id]);
+}
+
+/* ============================================================
+   COMPTE À REBOURS ET VERROUILLAGE (24 H)
+   ============================================================ */
+
+function millisecondesRestantes(numero) {
+  const uneCase = etat.cases[numero];
+  if (!uneCase || !uneCase.ouverture) return null;
+  const debut = new Date(uneCase.ouverture).getTime();
+  if (!Number.isFinite(debut)) return null;
+  return DUREE_MODIFIABLE_MS - (Date.now() - debut);
+}
+
+function estVerrouillee(numero) {
+  const reste = millisecondesRestantes(numero);
+  return reste !== null && reste <= 0;
+}
+
+function estOuverte(numero) {
+  const uneCase = etat.cases[numero];
+  return Boolean(uneCase && uneCase.ouverture);
+}
+
+function estCompletee(numero) {
+  const uneCase = etat.cases[numero];
+  if (!uneCase) return false;
+  if (uneCase.termine) return true;
+  return estVerrouillee(numero) && calculerTotal(uneCase.notes) > 0;
+}
+
+function etatCase(numero) {
+  if (!estOuverte(numero)) return ETAT_VIERGE;
+  if (estCompletee(numero)) return ETAT_COMPLETE;
+  if (estVerrouillee(numero)) return ETAT_VERROUILLEE;
+  return ETAT_EN_COURS;
+}
+
+function formaterDuree(ms) {
+  if (ms === null || ms <= 0) return null;
+  const secondes = Math.floor(ms / 1000);
+  const heures = Math.floor(secondes / 3600);
+  const minutes = Math.floor((secondes % 3600) / 60);
+  const sec = secondes % 60;
+  if (heures > 0) return heures + " h " + String(minutes).padStart(2, "0") + " min";
+  if (minutes > 0) return minutes + " min " + String(sec).padStart(2, "0") + " s";
+  return sec + " s";
+}
+
+function ouvrirCase(numero) {
+  const uneCase = etat.cases[numero];
+  if (uneCase && !uneCase.ouverture) {
+    uneCase.ouverture = new Date().toISOString();
+    sauvegarderCase(numero);
+    rafraichirCalendrier();
+  }
+  afficherFiche(numero);
+}
+
+/* ============================================================
+   PHOTOS (BLOBS STOCKÉS DANS INDEXEDDB)
+   ============================================================ */
+
+function urlDePhoto(numero) {
+  const uneCase = etat.cases[numero];
+  if (!uneCase || !(uneCase.photo instanceof Blob)) return null;
+  if (!urlPhotos[numero]) {
+    urlPhotos[numero] = URL.createObjectURL(uneCase.photo);
+  }
+  return urlPhotos[numero];
+}
+
+function libererUrlPhoto(numero) {
+  if (urlPhotos[numero]) {
+    URL.revokeObjectURL(urlPhotos[numero]);
+    delete urlPhotos[numero];
+  }
+}
+
+function choisirPhoto(numero, avecCapture) {
+  if (estVerrouillee(numero)) {
+    alert("Cette dégustation est définitivement verrouillée : la photo ne peut plus être modifiée.");
+    return;
+  }
+  const champ = avecCapture
+    ? document.getElementById("champ-photo-camera")
+    : document.getElementById("champ-photo-import");
+  champ.value = "";
+  champ.onchange = async () => {
+    const fichier = champ.files && champ.files[0];
+    if (!fichier) return;
+    if (fichier.type && !fichier.type.startsWith("image/")) {
+      alert("Ce fichier n'est pas une image.");
+      return;
+    }
+    if (estVerrouillee(numero)) {
+      alert("Cette dégustation est définitivement verrouillée : la photo ne peut plus être modifiée.");
+      return;
+    }
+    const uneCase = etat.cases[numero];
+    libererUrlPhoto(numero);
+    uneCase.photo = fichier.slice(0, fichier.size, fichier.type || "application/octet-stream");
+    uneCase.typePhoto = fichier.type || "application/octet-stream";
+    uneCase.nomPhoto = fichier.name || null;
+    await sauvegarderCase(numero);
+    if (caseAffichee === numero) afficherFiche(numero);
+    rafraichirCalendrier();
+  };
+  champ.click();
+}
+
+async function supprimerPhoto(numero) {
+  if (estVerrouillee(numero)) {
+    alert("Cette dégustation est définitivement verrouillée : la photo ne peut plus être modifiée.");
+    return;
+  }
+  if (!etat.cases[numero].photo) return;
+  if (!confirm("Supprimer la photo de la case " + numero + " ?")) return;
+  libererUrlPhoto(numero);
+  etat.cases[numero].photo = null;
+  etat.cases[numero].typePhoto = null;
+  etat.cases[numero].nomPhoto = null;
+  await sauvegarderCase(numero);
+  if (caseAffichee === numero) afficherFiche(numero);
+  rafraichirCalendrier();
+}
+
+/* ============================================================
+   NAVIGATION ENTRE LES VUES
+   ============================================================ */
+
+function montrerVue(id) {
+  for (const section of document.querySelectorAll("main > section")) {
+    section.hidden = section.id !== id;
+  }
+  window.scrollTo(0, 0);
+}
+
+function enteteVue(titre, actionRetour) {
+  return '<div class="entete-vue">' +
+    '<button type="button" class="bouton-retour" data-action="' + actionRetour + '" aria-label="Retour">←</button>' +
+    '<h2>' + titre + '</h2></div>';
+}
+
+/* ============================================================
+   VUE CALENDRIER
+   ============================================================ */
+
+function libelleEtat(numero) {
+  switch (etatCase(numero)) {
+    case ETAT_VIERGE: return "à ouvrir";
+    case ETAT_EN_COURS: return noteInchangee(etat.cases[numero].notes) ? "ouverte" : "en cours";
+    case ETAT_COMPLETE: return "terminée";
+    case ETAT_VERROUILLEE: return "verrouillée";
+    default: return "";
+  }
+}
+
+function htmlCaseCalendrier(numero) {
+  const etatCourant = etatCase(numero);
+  const urlPhoto = urlDePhoto(numero);
+
+  if (numero === NOMBRE_CASES) {
+    let icone24 = "✦";
+    if (etat.jeu.valide) icone24 = "🏆";
+    else if (countCompletees() === NOMBRE_DEGUSTATIONS) icone24 = "🌟";
+    return '<button type="button" class="case case-24" data-case="24">' +
+      '<span class="numero">24</span>' +
+      '<span class="libelle-24">Classement final<br>&amp; jeu des pâtissiers</span>' +
+      '<span class="etat-24">' + icone24 + '</span></button>';
+  }
+
+  let classes = "case";
+  if (etatCourant === ETAT_VIERGE) classes += " case-vierge";
+  if (etatCourant === ETAT_EN_COURS) classes += " case-en-cours";
+  if (etatCourant === ETAT_COMPLETE) classes += " case-complete";
+  if (etatCourant === ETAT_VERROUILLEE) classes += " case-verrouillee";
+
+  let contenu = "";
+  if (urlPhoto) {
+    contenu += '<img class="miniature" alt="Photo case ' + numero + '" src="' + urlPhoto + '">';
+    contenu += '<span class="voile-numero">Case ' + numero + '</span>';
+  } else {
+    contenu += '<span class="numero">' + numero + '</span>';
+    contenu += '<span class="badge">' + libelleEtat(numero) + '</span>';
+  }
+  if (etatCourant === ETAT_COMPLETE) {
+    contenu += '<span class="note-case">' + totalCase(numero) + '/20</span>';
+  }
+  if (etatCourant === ETAT_VERROUILLEE) {
+    contenu += '<span class="cadenas">🔒</span>';
+  }
+  return '<button type="button" class="' + classes + '" data-case="' + numero + '">' + contenu + '</button>';
+}
+
+function signatureCalendrier() {
+  let sig = etat.jeu.valide ? "1" : "0";
+  for (let numero = 1; numero <= NOMBRE_CASES; numero++) {
+    sig += etatCase(numero) + (urlDePhoto(numero) ? "p" : "-");
+  }
+  return sig;
+}
+
+function rendreCalendrier() {
+  let html = "";
+  for (let numero = 1; numero <= NOMBRE_CASES; numero++) {
+    html += htmlCaseCalendrier(numero);
+  }
+  document.getElementById("grille-calendrier").innerHTML = html;
+  signatureGrille = signatureCalendrier();
+}
+
+function rafraichirCalendrier() {
+  if (document.getElementById("vue-calendrier").hidden) return;
+  if (signatureCalendrier() !== signatureGrille) {
+    rendreCalendrier();
+  }
+}
+
+/* ============================================================
+   FICHE DE DÉGUSTATION (CASES 1 À 23)
+   ============================================================ */
+
+function htmlEtapes(numero, critere, modifiable) {
+  const valeur = etat.cases[numero].notes[critere.id] || 0;
+  let html = '<div class="etapes" role="group" aria-label="' + critere.label + '">';
+  for (let i = 1; i <= critere.max; i++) {
+    html += '<button type="button" class="etape' + (i <= valeur ? " allumee" : "") + '"' +
+      (modifiable ? ' data-note="' + critere.id + ':' + i + '"' : " disabled") +
+      ' aria-label="' + critere.label + " : " + i + " sur " + critere.max + '">' + (i <= valeur ? "★" : "☆") + '</button>';
+  }
+  return html + '</div>';
+}
+
+function htmlFiche(numero) {
+  const uneCase = etat.cases[numero];
+  const verrouillee = estVerrouillee(numero);
+  const modifiable = !verrouillee;
+  const urlPhoto = urlDePhoto(numero);
+  const reste = millisecondesRestantes(numero);
+
+  let zonePhoto = '<div class="zone-photo">';
+  if (urlPhoto) {
+    zonePhoto += '<img src="' + urlPhoto + '" alt="Photo de la pâtisserie case ' + numero + '">';
+  } else {
+    zonePhoto += '<div class="message-photo">📷 Aucune photo pour l’instant.<br>Ajoute-la pendant les 24 heures de modification.</div>';
+  }
+  zonePhoto += '</div>';
+
+  let actionsPhoto = '<div class="actions-photo">';
+  if (modifiable) {
+    actionsPhoto += '<button type="button" class="bouton bouton-principal" data-action="photo-camera">📸 Prendre une photo</button>';
+    actionsPhoto += '<button type="button" class="bouton bouton-secondaire" data-action="photo-importer">🖼️ Importer une photo</button>';
+    if (uneCase.photo) {
+      actionsPhoto += '<button type="button" class="bouton bouton-danger" data-action="photo-supprimer">🗑️ Supprimer la photo</button>';
+    }
+  } else if (!uneCase.photo) {
+    actionsPhoto += '<p class="note-info" style="width:100%">Fiche verrouillée : aucune photo n’avait été ajoutée.</p>';
+  }
+  actionsPhoto += '</div>';
+
+  let lignesCritere = "";
+  for (const critere of CRITERES) {
+    lignesCritere +=
+      '<div class="critere">' +
+        '<div><div class="nom">' + critere.label + '</div>' +
+        '<div class="plafond">0 à ' + critere.max + ' étoile' + (critere.max > 1 ? "s" : "") + '</div></div>' +
+        htmlEtapes(numero, critere, modifiable) +
+      '</div>';
+  }
+
+  let blocMinuteur;
+  if (verrouillee) {
+    blocMinuteur = '<div class="minuteur verrouille"><span class="sablier">🔒</span> Cette dégustation est définitivement verrouillée</div>';
+  } else {
+    const duree = formaterDuree(reste);
+    blocMinuteur = '<div class="minuteur" id="compte-a-rebours" data-case="' + numero + '">' +
+      '<span class="sablier">⏳</span> Modifiable encore pendant <strong id="duree-restante">' + (duree || "0 s") + '</strong></div>';
+  }
+
+  const boutonTermine = modifiable
+    ? '<div class="barre-actions"><button type="button" class="bouton ' + (uneCase.termine ? "bouton-secondaire" : "bouton-or") + '" data-action="basculer-terminee">' +
+        (uneCase.termine ? "↩️ Rouvrir la fiche" : "✔️ Marquer la dégustation comme terminée") + '</button></div>'
+    : "";
+
+  return enteteVue("Case " + numero + " sur 23", "retour-calendrier") +
+    '<div class="carte">' + zonePhoto + actionsPhoto + '</div>' +
+    '<div class="carte">' +
+      '<div class="titre-section"><span class="etoile">✦</span> Notation</div>' +
+      lignesCritere +
+      '<div class="total-bloc"><div class="libelle">NOTE TOTALE</div>' +
+      '<div class="valeur" id="valeur-total">' + calculerTotal(uneCase.notes) + ' / 20</div></div>' +
+    '</div>' +
+    '<div class="carte">' + blocMinuteur +
+      '<p class="note-info">' +
+        (uneCase.ouverture
+          ? "Première ouverture enregistrée le " + new Date(uneCase.ouverture).toLocaleString("fr-FR") +
+            ". Le délai de 24 heures court depuis cet instant exact et ne se réinitialise jamais (ni à minuit, ni à la réouverture de l'application)."
+          : "") +
+        (modifiable
+          ? ""
+          : " Consultation seule : les notes et la photo sont conservées mais ne peuvent plus être modifiées.") +
+      '</p>' + boutonTermine +
+    '</div>';
+}
+
+function afficherFiche(numero) {
+  caseAffichee = numero;
+  document.getElementById("vue-fiche").innerHTML = htmlFiche(numero);
+  montrerVue("vue-fiche");
+  rafraichirCalendrier();
+}
+
+function majTotalAffiche(numero) {
+  const element = document.getElementById("valeur-total");
+  if (element && caseAffichee === numero) {
+    element.textContent = calculerTotal(etat.cases[numero].notes) + " / 20";
+  }
+}
+
+function majEtapes(numero, critereId) {
+  const valeur = etat.cases[numero].notes[critereId] || 0;
+  const boutons = document.querySelectorAll('.etape[data-note^="' + critereId + ':"]');
+  boutons.forEach((bouton, index) => {
+    const i = index + 1;
+    bouton.classList.toggle("allumee", i <= valeur);
+    bouton.textContent = i <= valeur ? "★" : "☆";
+  });
+}
+
+async function definirNote(numero, critereId, valeur) {
+  if (estVerrouillee(numero)) {
+    alert("Cette dégustation est définitivement verrouillée.");
+    return;
+  }
+  const critere = CRITERES.find((c) => c.id === critereId);
+  if (!critere) return;
+  const notes = etat.cases[numero].notes;
+  const valeurPrecedente = notes[critereId] || 0;
+  const nouvelleValeur = (valeurPrecedente === valeur) ? valeur - 1 : valeur;
+  notes[critereId] = Math.max(0, Math.min(critere.max, nouvelleValeur));
+  majEtapes(numero, critereId);
+  majTotalAffiche(numero);
+  await sauvegarderCase(numero);
+  rafraichirCalendrier();
+}
+
+async function basculerTerminee(numero) {
+  const uneCase = etat.cases[numero];
+  if (estVerrouillee(numero)) return;
+  uneCase.termine = !uneCase.termine;
+  await sauvegarderCase(numero);
+  afficherFiche(numero);
+}
+
+/* ============================================================
+   CLASSEMENT FINAL ET EX ÆQUO
+   ============================================================ */
+
+function countCompletees() {
+  let total = 0;
+  for (let numero = 1; numero <= NOMBRE_DEGUSTATIONS; numero++) {
+    if (estCompletee(numero)) total++;
+  }
+  return total;
+}
+
+function construireClassement() {
+  const entrees = [];
+  for (let numero = 1; numero <= NOMBRE_DEGUSTATIONS; numero++) {
+    if (estCompletee(numero)) {
+      entrees.push({ numero: numero, note: totalCase(numero) });
+    }
+  }
+  entrees.sort((a, b) => b.note - a.note || a.numero - b.numero);
+  let rang = 0;
+  let notePrecedente = null;
+  return entrees.map((entree, index) => {
+    if (entree.note !== notePrecedente) {
+      rang = index + 1;
+      notePrecedente = entree.note;
+    }
+    return { rang: rang, numero: entree.numero, note: entree.note };
+  });
+}
+
+function suffixeRang(rang) {
+  return rang === 1 ? "1er" : rang + "e";
+}
+
+function classementPourCorrection() {
+  const entrees = [];
+  for (let numero = 1; numero <= NOMBRE_DEGUSTATIONS; numero++) {
+    entrees.push({ numero: numero, note: totalCase(numero), completee: estCompletee(numero) });
+  }
+  entrees.sort((a, b) => (b.completee - a.completee) || b.note - a.note || a.numero - b.numero);
+  let rang = 0;
+  let notePrecedente = null;
+  return entrees.map((entree, index) => {
+    if (entree.note !== notePrecedente) {
+      rang = index + 1;
+      notePrecedente = entree.note;
+    }
+    return { rang: rang, numero: entree.numero, note: entree.note };
+  });
+}
+
+function htmlLigneClassement(entree) {
+  const urlPhoto = urlDePhoto(entree.numero);
+  const patissier = etat.jeu.associations[entree.numero];
+  const visuel = urlPhoto
+    ? '<img class="rang-photo" src="' + urlPhoto + '" alt="Photo case ' + entree.numero + '">'
+    : '<div class="rang-photo-vide">🎂</div>';
+  return '<div class="rang-ligne">' +
+    '<div class="rang-num">' + suffixeRang(entree.rang) + '</div>' +
+    visuel +
+    '<div class="rang-infos">' +
+      '<div class="rang-case">Case ' + entree.numero + '</div>' +
+      '<div class="rang-note">' + entree.note + ' / 20</div>' +
+      '<div class="rang-patissier">' + (patissier ? "Pâtissier : " + patissier : "Pâtissier à deviner…") + '</div>' +
+    '</div></div>';
+}
+
+function afficherClassement() {
+  const section = document.getElementById("vue-classement");
+  const completees = countCompletees();
+  const restantes = NOMBRE_DEGUSTATIONS - completees;
+  let contenu = enteteVue("Classement final", "retour-case24");
+
+  if (completees < NOMBRE_DEGUSTATIONS) {
+    contenu += '<div class="carte">' +
+      '<div class="progression">' + completees + ' dégustation' + (completees > 1 ? "s" : "") + ' sur ' + NOMBRE_DEGUSTATIONS + ' terminée' + (completees > 1 ? "s" : "") + '</div>' +
+      '<div class="barre-progression"><div style="width:' + Math.round(100 * completees / NOMBRE_DEGUSTATIONS) + '%"></div></div>' +
+      '<p class="note-info">' + completees + ' dégustations sur ' + NOMBRE_DEGUSTATIONS + ' sont terminées. Complète les ' + restantes +
+      ' dernière' + (restantes > 1 ? "s" : "") + ' pour découvrir le classement final.</p>' +
+      '<div class="sep-etoiles">✦ ✦ ✦</div>' +
+      '<p class="note-info">Aperçu provisoire des dégustations déjà terminées (le rang définitif sera calculé une fois les 23 fiches complétées) :</p>' +
+      construireClassement().map(htmlLigneClassement).join("") +
+      '</div>';
+  } else {
+    contenu += '<div class="carte">' +
+      '<div class="sep-etoiles">❄ ✦ 🏆 ✦ ❄</div>' +
+      construireClassement().map(htmlLigneClassement).join("") +
+      '</div>';
+  }
+  section.innerHTML = contenu;
+  montrerVue("vue-classement");
+}
+
+/* ============================================================
+   JEU DES PÂTISSIERS : QUOTAS ET ASSOCIATIONS
+   ============================================================ */
+
+function listePatisseries() {
+  return Object.keys(configurationPatisseries)
+    .map(Number)
+    .filter((numero) => numero >= 1 && numero <= NOMBRE_DEGUSTATIONS)
+    .sort((a, b) => a - b);
+}
+
+function calculerQuotas() {
+  const quotas = {};
+  for (const numero of listePatisseries()) {
+    const nom = configurationPatisseries[numero];
+    quotas[nom] = (quotas[nom] || 0) + 1;
+  }
+  return quotas;
+}
+
+function listeNomsMelangee() {
+  const noms = [];
+  for (const numero of listePatisseries()) {
+    const nom = configurationPatisseries[numero];
+    if (!noms.includes(nom)) noms.push(nom);
+  }
+  for (let i = noms.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [noms[i], noms[j]] = [noms[j], noms[i]];
+  }
+  return noms;
+}
+
+async function assurerOrdreNoms() {
+  const nomsValides = [...nomsConfigurationValides()];
+  let ordre = Array.isArray(etat.jeu.ordreNoms)
+    ? etat.jeu.ordreNoms.filter((nom) => nomsValides.includes(nom))
+    : [];
+  for (const nom of nomsValides) {
+    if (!ordre.includes(nom)) ordre.push(nom);
+  }
+  const identique = Array.isArray(etat.jeu.ordreNoms) &&
+    etat.jeu.ordreNoms.length === ordre.length &&
+    ordre.every((nom, i) => nom === etat.jeu.ordreNoms[i]);
+  if (!identique) {
+    etat.jeu.ordreNoms = ordre;
+    await sauvegarderJeu();
+  }
+}
+
+function utilisationsActuelles(nom) {
+  let total = 0;
+  for (const cle of Object.keys(etat.jeu.associations)) {
+    if (etat.jeu.associations[cle] === nom) total++;
+  }
+  return total;
+}
+
+function utilisationsRestantes(nom, quotas) {
+  const table = quotas || calculerQuotas();
+  return (table[nom] || 0) - utilisationsActuelles(nom);
+}
+
+async function associerPatisserieCase(numeroCase, nom) {
+  if (etat.jeu.valide) return false;
+  if (nom !== null && utilisationsRestantes(nom) <= 0) {
+    return false;
+  }
+  if (nom === null) {
+    delete etat.jeu.associations[numeroCase];
+  } else {
+    etat.jeu.associations[numeroCase] = nom;
+  }
+  await sauvegarderJeu();
+  return true;
+}
+
+function htmlEmplacementJeu(entreeOuNumero) {
+  const estEntree = typeof entreeOuNumero === "object";
+  const numero = estEntree ? entreeOuNumero.numero : entreeOuNumero;
+  const rang = estEntree ? entreeOuNumero.rang : null;
+  const urlPhoto = urlDePhoto(numero);
+  const nom = etat.jeu.associations[numero] || null;
+  const visuel = urlPhoto
+    ? '<img class="emp-photo" src="' + urlPhoto + '" alt="Photo case ' + numero + '">'
+    : '<div class="emp-vide-photo">🎂</div>';
+  const sousTitre = estEntree
+    ? entreeOuNumero.note + " / 20"
+    : (estOuverte(numero) ? totalCase(numero) + " / 20" : "à déguster");
+  const titre = (rang ? suffixeRang(rang) + " — " : "") + "Case " + numero;
+  return '<div class="emplacement' + (nomSelectionne ? " cible" : "") + '" data-slot="' + numero + '">' +
+    visuel +
+    '<div class="emp-infos">' +
+      '<div class="emp-titre">' + titre + '</div>' +
+      '<div class="emp-sous">' + sousTitre + '</div>' +
+      '<div class="emp-nom">' + (nom ? nom : '<span class="emp-vide">Toucher pour choisir le pâtissier…</span>') + '</div>' +
+    '</div>' +
+    (nom && !etat.jeu.valide ? '<button type="button" class="emp-retirer" data-retirer="' + numero + '" aria-label="Retirer l’association">✕</button>' : "") +
+  '</div>';
+}
+
+function htmlPuceNom(nom, quotas) {
+  const restantes = utilisationsRestantes(nom, quotas);
+  const total = quotas[nom] || 0;
+  const epuise = restantes <= 0;
+  const utilise = utilisationsActuelles(nom) > 0;
+  const classes = "puce-nom" + (epuise ? " epuise" : "") + (nomSelectionne === nom ? " choisi" : "");
+  return '<button type="button" class="' + classes + '" data-nom="' + nom.replace(/"/g, "&quot;") + '"' +
+    (epuise || etat.jeu.valide ? " disabled" : "") + '>' +
+    (utilise ? "<s>" + nom + "</s>" : nom) +
+    '<span class="reste">' + restantes + ' sur ' + total + ' restante' + (restantes > 1 ? "s" : "") + '</span>' +
+  '</button>';
+}
+
+async function afficherJeu() {
+  if (etat.jeu.valide) {
+    afficherResultats();
+    return;
+  }
+  await assurerOrdreNoms();
+  const section = document.getElementById("vue-jeu");
+  const quotas = calculerQuotas();
+  const nombreAssocies = Object.keys(etat.jeu.associations).length;
+  const classementComplet = countCompletees() === NOMBRE_DEGUSTATIONS;
+
+  const emplacements = classementComplet
+    ? construireClassement().map(htmlEmplacementJeu).join("")
+    : listePatisseries().map((numero) => htmlEmplacementJeu(numero)).join("");
+
+  let puces = "";
+  for (const nom of etat.jeu.ordreNoms) {
+    puces += htmlPuceNom(nom, quotas);
+  }
+
+  section.innerHTML = enteteVue("Jeu : retrouve les pâtissiers", "retour-case24") +
+    '<div class="carte">' +
+      '<div class="progression">' + nombreAssocies + ' associations sur ' + NOMBRE_DEGUSTATIONS + '</div>' +
+      '<div class="barre-progression"><div style="width:' + Math.round(100 * nombreAssocies / NOMBRE_DEGUSTATIONS) + '%"></div></div>' +
+      '<p class="note-info">Associe chaque pâtissier à sa pâtisserie. Deux façons de faire : glisse un nom vers une case, ou touche d’abord un nom puis la case souhaitée. Un même pâtissier peut être utilisé plusieurs fois selon ses réalisations.</p>' +
+    '</div>' +
+    '<div class="carte">' +
+      '<div class="titre-section"><span class="etoile">✦</span> Les pâtissiers</div>' +
+      '<div class="liste-noms">' + puces + '</div>' +
+    '</div>' +
+    '<div class="carte">' +
+      '<div class="titre-section"><span class="etoile">✦</span> Les pâtisseries</div>' +
+      emplacements +
+      '<div class="barre-actions" style="margin-top:14px">' +
+        '<button type="button" class="bouton bouton-sapin" id="bouton-valider-jeu"' +
+          (nombreAssocies === NOMBRE_DEGUSTATIONS ? "" : " disabled") + '>✅ Valider mes réponses</button>' +
+      '</div>' +
+    '</div>';
+
+  montrerVue("vue-jeu");
+  attacherEcouteursJeu();
+}
+
+function majSelectionJeu() {
+  document.querySelectorAll("#vue-jeu .puce-nom[data-nom]").forEach((puce) => {
+    puce.classList.toggle("choisi", puce.getAttribute("data-nom") === nomSelectionne);
+  });
+  document.querySelectorAll("#vue-jeu .emplacement[data-slot]").forEach((emplacement) => {
+    emplacement.classList.toggle("cible", Boolean(nomSelectionne));
+  });
+}
+
+function peutGlisserDeposer() {
+  return window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+}
+
+function attacherEcouteursJeu() {
+  const section = document.getElementById("vue-jeu");
+
+  const retour = section.querySelector('[data-action="retour-case24"]');
+  if (retour) retour.addEventListener("click", afficherCase24);
+
+  section.querySelectorAll(".puce-nom[data-nom]").forEach((puce) => {
+    puce.addEventListener("click", () => {
+      const nom = puce.getAttribute("data-nom");
+      nomSelectionne = (nomSelectionne === nom) ? null : nom;
+      majSelectionJeu();
+    });
+  });
+
+  section.querySelectorAll(".emplacement[data-slot]").forEach((emplacement) => {
+    const numero = Number(emplacement.getAttribute("data-slot"));
+
+    if (peutGlisserDeposer()) {
+      emplacement.setAttribute("draggable", "true");
+      emplacement.addEventListener("dragstart", (evenement) => {
+        evenement.dataTransfer.setData("text/plain", "case:" + numero);
+        evenement.dataTransfer.effectAllowed = "move";
+      });
+      emplacement.addEventListener("dragover", (evenement) => {
+        evenement.preventDefault();
+        emplacement.classList.add("survol");
+      });
+      emplacement.addEventListener("dragleave", () => emplacement.classList.remove("survol"));
+      emplacement.addEventListener("drop", async (evenement) => {
+        evenement.preventDefault();
+        emplacement.classList.remove("survol");
+        const donnees = evenement.dataTransfer.getData("text/plain");
+        if (!donnees.startsWith("case:")) return;
+        const source = Number(donnees.slice(5));
+        if (source === numero) return;
+        const nomSource = etat.jeu.associations[source];
+        if (!nomSource) return;
+        const nomCible = etat.jeu.associations[numero];
+        if (nomCible) {
+          etat.jeu.associations[source] = nomCible;
+        } else {
+          delete etat.jeu.associations[source];
+        }
+        etat.jeu.associations[numero] = nomSource;
+        await sauvegarderJeu();
+        afficherJeu();
+      });
+    }
+
+    emplacement.addEventListener("click", async (evenement) => {
+      if (evenement.target.closest("[data-retirer]")) return;
+      if (nomSelectionne) {
+        const nom = nomSelectionne;
+        const reussi = await associerPatisserieCase(numero, nom);
+        if (!reussi) {
+          alert("Le quota de " + nom + " est épuisé : impossible de l’attribuer à la case " + numero + ".");
+          return;
+        }
+        nomSelectionne = null;
+        afficherJeu();
+      } else {
+        ouvrirFeuilleNoms(numero);
+      }
+    });
+  });
+
+  section.querySelectorAll("[data-retirer]").forEach((bouton) => {
+    bouton.addEventListener("click", async (evenement) => {
+      evenement.stopPropagation();
+      const numero = Number(bouton.getAttribute("data-retirer"));
+      await associerPatisserieCase(numero, null);
+      afficherJeu();
+    });
+  });
+
+  const boutonValider = document.getElementById("bouton-valider-jeu");
+  if (boutonValider) {
+    boutonValider.addEventListener("click", proposerValidation);
+  }
+}
+
+function ouvrirFeuilleNoms(numeroCase) {
+  const feuilleExistante = document.getElementById("feuille-fond");
+  if (feuilleExistante) feuilleExistante.remove();
+
+  const quotas = calculerQuotas();
+  const fond = document.createElement("div");
+  fond.id = "feuille-fond";
+  fond.className = "feuille-fond";
+
+  let items = "";
+  for (const nom of etat.jeu.ordreNoms) {
+    const restantes = utilisationsRestantes(nom, quotas);
+    const total = quotas[nom] || 0;
+    const epuise = restantes <= 0;
+    items += '<button type="button" class="feuille-item" data-nom-feuille="' + nom.replace(/"/g, "&quot;") + '"' +
+      (epuise ? " disabled" : "") + '>' +
+      (epuise ? "<s>" + nom + "</s>" : nom) +
+      '<span class="reste">' + restantes + ' utilisation' + (restantes > 1 ? "s" : "") + ' restante' + (restantes > 1 ? "s" : "") + ' sur ' + total + '</span>' +
+    '</button>';
+  }
+
+  fond.innerHTML = '<div class="feuille">' +
+    '<h3><span>Case ' + numeroCase + ' — choisir le pâtissier</span><button type="button" class="fermer" id="fermer-feuille" aria-label="Fermer">✕</button></h3>' +
+    '<div class="sous">Le nom sera associé à la case ' + numeroCase + '. Remplace l’association existante si besoin.</div>' +
+    items +
+  '</div>';
+
+  fond.addEventListener("click", (evenement) => {
+    if (evenement.target === fond || evenement.target.id === "fermer-feuille") {
+      fond.remove();
+    }
+  });
+  fond.querySelectorAll("[data-nom-feuille]").forEach((item) => {
+    item.addEventListener("click", async () => {
+      const nom = item.getAttribute("data-nom-feuille");
+      const reussi = await associerPatisserieCase(numeroCase, nom);
+      fond.remove();
+      if (!reussi) {
+        alert("Le quota de " + nom + " est épuisé : attribution refusée, l’ancienne association est conservée.");
+        return;
+      }
+      afficherJeu();
+    });
+  });
+
+  document.body.appendChild(fond);
+}
+
+async function proposerValidation() {
+  if (Object.keys(etat.jeu.associations).length < NOMBRE_DEGUSTATIONS) return;
+  const ok = confirm("Valider définitivement tes " + NOMBRE_DEGUSTATIONS + " réponses ?\n\n" +
+    "Après validation, les réponses seront figées, le score calculé et la correction affichée. Cette action est irréversible.");
+  if (!ok) return;
+  await validerJeu();
+}
+
+/* ============================================================
+   VALIDATION DU JEU ET CORRECTION
+   ============================================================ */
+
+async function validerJeu() {
+  const classement = classementPourCorrection();
+  const resultats = [];
+  let score = 0;
+
+  for (const entree of classement) {
+    const vrai = configurationPatisseries[entree.numero];
+    const choisi = etat.jeu.associations[entree.numero] || null;
+    const correct = choisi === vrai;
+    if (correct) score++;
+    resultats.push({
+      rang: entree.rang,
+      numero: entree.numero,
+      note: entree.note,
+      choisi: choisi,
+      vrai: vrai,
+      correct: correct
+    });
+  }
+
+  etat.jeu.valide = true;
+  etat.jeu.score = score;
+  etat.jeu.resultats = resultats;
+  await sauvegarderJeu();
+  nomSelectionne = null;
+  afficherResultats();
+}
+
+/* ============================================================
+   RÉSULTATS DU JEU
+   ============================================================ */
+
+function htmlLigneResultat(resultat) {
+  const urlPhoto = urlDePhoto(resultat.numero);
+  const visuel = urlPhoto
+    ? '<img class="rang-photo" src="' + urlPhoto + '" alt="Photo case ' + resultat.numero + '">'
+    : '<div class="rang-photo-vide">🎂</div>';
+  const classes = "rang-ligne correction-ligne " + (resultat.correct ? "bonne" : "mauvaise");
+  return '<div class="' + classes + '">' +
+    '<div class="rang-num">' + suffixeRang(resultat.rang) + '</div>' +
+    visuel +
+    '<div class="rang-infos">' +
+      '<div class="rang-case">' + suffixeRang(resultat.rang) + ' — Case ' + resultat.numero + ' — ' + resultat.note + '/20</div>' +
+      '<div class="correction-verdict">' + (resultat.correct ? "✔ BONNE RÉPONSE" : "✘ MAUVAISE RÉPONSE") + '</div>' +
+      '<div class="rang-patissier">Ton choix : ' + (resultat.choisi || "—") + '</div>' +
+      '<div class="rang-patissier" style="font-style:normal;font-weight:700;color:var(--sapin)">Véritable pâtissier : ' + resultat.vrai + '</div>' +
+    '</div></div>';
+}
+
+function afficherResultats() {
+  if (!etat.jeu.valide || !Array.isArray(etat.jeu.resultats)) {
+    afficherJeu();
+    return;
+  }
+  const section = document.getElementById("vue-resultats");
+  const score = etat.jeu.score;
+  section.innerHTML = enteteVue("Correction du jeu", "retour-case24") +
+    '<div class="resultat-final">' +
+      '🎉 ' + score + ' bonne' + (score > 1 ? "s" : "") + ' réponse' + (score > 1 ? "s" : "") + ' sur ' + NOMBRE_DEGUSTATIONS + ' 🎉' +
+      '<div class="petit">Correction dans l’ordre du classement, de la meilleure pâtisserie à la moins bonne.</div>' +
+    '</div>' +
+    '<div class="carte">' +
+      etat.jeu.resultats.map(htmlLigneResultat).join("") +
+    '</div>' +
+    '<div class="barre-actions">' +
+      '<button type="button" class="bouton bouton-secondaire" data-action="revoir-classement">🏆 Revoir le classement</button>' +
+    '</div>';
+  montrerVue("vue-resultats");
+}
+
+/* ============================================================
+   CASE 24 : MENU
+   ============================================================ */
+
+function afficherCase24() {
+  const section = document.getElementById("vue-case24");
+  const completees = countCompletees();
+  const descriptionClassement = completees === NOMBRE_DEGUSTATIONS
+    ? "Les 23 dégustations sont terminées : le classement définitif est disponible."
+    : completees + " dégustations sur " + NOMBRE_DEGUSTATIONS + " sont terminées. Le classement définitif sera dévoilé une fois les 23 fiches complétées.";
+  const descriptionJeu = etat.jeu.valide
+    ? "Jeu validé — score conservé : " + etat.jeu.score + " / " + NOMBRE_DEGUSTATIONS + ". Revois ta correction quand tu veux."
+    : "Associe les 23 pâtissiers aux 23 pâtisseries, puis valide pour révéler le score. Tu peux modifier tes associations autant de fois que tu veux avant de valider.";
+
+  section.innerHTML = enteteVue("Case 24 — Le grand final", "retour-calendrier") +
+    '<div class="carte">' +
+      '<div class="titre-section"><span class="etoile">🏆</span> Classement final</div>' +
+      '<p class="note-info">' + descriptionClassement + '</p>' +
+      '<div class="barre-actions"><button type="button" class="bouton bouton-principal" data-action="voir-classement">Voir le classement</button></div>' +
+    '</div>' +
+    '<div class="carte">' +
+      '<div class="titre-section"><span class="etoile">🎯</span> Jeu des pâtissiers</div>' +
+      '<p class="note-info">' + descriptionJeu + '</p>' +
+      '<div class="barre-actions"><button type="button" class="bouton bouton-sapin" data-action="' +
+        (etat.jeu.valide ? "voir-resultats" : "voir-jeu") + '">' +
+        (etat.jeu.valide ? "Revoir mes résultats" : "Jouer") + '</button></div>' +
+    '</div>';
+  montrerVue("vue-case24");
+}
+
+/* ============================================================
+   EXPORT / IMPORT COMPLET (AVEC PHOTOS)
+   ============================================================ */
+
+function blobVersDataURL(blob) {
+  return new Promise((resoudre, rejeter) => {
+    const lecteur = new FileReader();
+    lecteur.onload = () => resoudre(lecteur.result);
+    lecteur.onerror = () => rejeter(lecteur.error);
+    lecteur.readAsDataURL(blob);
+  });
+}
+
+function dataURLVersBlob(dataURL) {
+  const parties = String(dataURL).split(",");
+  const entete = /^data:([^;]+);/.exec(parties[0]);
+  const type = entete ? entete[1] : "application/octet-stream";
+  const chaine = atob(parties[1]);
+  const octets = new Uint8Array(chaine.length);
+  for (let i = 0; i < chaine.length; i++) octets[i] = chaine.charCodeAt(i);
+  return new Blob([octets], { type: type });
+}
+
+async function exporterDonnees() {
+  try {
+    const chargeUtile = {
+      application: "calendrier-gourmand-jeremy",
+      version: 1,
+      dateExport: new Date().toISOString(),
+      cases: {},
+      jeu: etat.jeu
+    };
+    for (let numero = 1; numero <= NOMBRE_DEGUSTATIONS; numero++) {
+      const uneCase = etat.cases[numero];
+      const copie = {
+        numero: numero,
+        ouverture: uneCase.ouverture,
+        notes: Object.assign({}, uneCase.notes),
+        typePhoto: uneCase.typePhoto,
+        nomPhoto: uneCase.nomPhoto,
+        termine: uneCase.termine,
+        photo: null
+      };
+      if (uneCase.photo instanceof Blob) {
+        copie.photo = await blobVersDataURL(uneCase.photo);
+      }
+      chargeUtile.cases[numero] = copie;
+    }
+    const blob = new Blob([JSON.stringify(chargeUtile, null, 2)], { type: "application/json" });
+    const lien = document.createElement("a");
+    lien.href = URL.createObjectURL(blob);
+    lien.download = "sauvegarde-calendrier-gourmand-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(lien);
+    lien.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(lien.href);
+      lien.remove();
+    }, 1500);
+  } catch (erreur) {
+    alert("L’export a échoué : " + (erreur && erreur.message ? erreur.message : erreur));
+  }
+}
+
+function demanderFichierImport() {
+  const champ = document.getElementById("champ-import-sauvegarde");
+  champ.value = "";
+  champ.onchange = async () => {
+    const fichier = champ.files && champ.files[0];
+    if (!fichier) return;
+    try {
+      const texte = await fichier.text();
+      await importerDonnees(JSON.parse(texte));
+    } catch (erreur) {
+      alert("Import impossible : ce fichier n’est pas une sauvegarde valide. (" + (erreur && erreur.message ? erreur.message : erreur) + ")");
+    }
+  };
+  champ.click();
+}
+
+function caseEstRenseignee(uneCase) {
+  if (!uneCase) return false;
+  if (uneCase.ouverture) return true;
+  if (uneCase.photo) return true;
+  if (uneCase.termine) return true;
+  return !noteInchangee(uneCase.notes);
+}
+
+async function importerDonnees(donnees) {
+  if (!donnees || donnees.application !== "calendrier-gourmand-jeremy" || !donnees.cases) {
+    alert("Ce fichier n’est pas une sauvegarde du calendrier gourmand.");
+    return;
+  }
+
+  const donneesExistantes = Object.values(etat.cases).some(caseEstRenseignee) ||
+    Object.keys(etat.jeu.associations).length > 0 || etat.jeu.valide;
+  let ecraser = true;
+  if (donneesExistantes) {
+    ecraser = confirm("Des données existent déjà sur cet appareil.\n\n" +
+      "OK : remplacer par la sauvegarde importée.\n" +
+      "Annuler : fusionner en conservant les données existantes (seules les cases vides seront complétées).");
+  }
+
+  const casesImportees = donnees.cases || {};
+  for (let numero = 1; numero <= NOMBRE_DEGUSTATIONS; numero++) {
+    const importee = casesImportees[numero];
+    if (!importee) continue;
+    if (!ecraser && caseEstRenseignee(etat.cases[numero])) continue;
+    const normalisee = normaliserCase(importee, numero);
+    let photo = null;
+    if (importee.photo) {
+      try {
+        photo = dataURLVersBlob(importee.photo);
+      } catch (erreur) {
+        photo = null;
+      }
+    }
+    libererUrlPhoto(numero);
+    etat.cases[numero] = {
+      numero: numero,
+      ouverture: normalisee.ouverture,
+      notes: normalisee.notes,
+      photo: photo,
+      typePhoto: photo ? (importee.typePhoto || photo.type) : null,
+      nomPhoto: importee.nomPhoto || null,
+      termine: normalisee.termine
+    };
+    await sauvegarderCase(numero);
+  }
+
+  if (donnees.jeu) {
+    const jeuImporte = normaliserJeu(donnees.jeu);
+    if (ecraser) {
+      etat.jeu = jeuImporte;
+    } else {
+      if (!Object.keys(etat.jeu.associations).length && Object.keys(jeuImporte.associations).length) {
+        etat.jeu.associations = jeuImporte.associations;
+      }
+      if (!etat.jeu.ordreNoms && jeuImporte.ordreNoms) etat.jeu.ordreNoms = jeuImporte.ordreNoms;
+      if (!etat.jeu.valide && jeuImporte.valide) {
+        etat.jeu.valide = true;
+        etat.jeu.score = jeuImporte.score;
+        etat.jeu.resultats = jeuImporte.resultats;
+      }
+    }
+    await sauvegarderJeu();
+    await nettoyerJeuIncoherent();
+  }
+
+  rendreCalendrier();
+  alert(ecraser
+    ? "Sauvegarde importée : les données ont été remplacées."
+    : "Sauvegarde importée : les données existantes ont été conservées, les cases vides ont été complétées.");
+}
+
+/* ============================================================
+   MINUTEUR GLOBAL (COMPTEURS AFFICHÉS)
+   ============================================================ */
+
+function demarrerMinuteur() {
+  if (minuteur) clearInterval(minuteur);
+  minuteur = setInterval(() => {
+    const bloc = document.getElementById("compte-a-rebours");
+    if (bloc && caseAffichee && Number(bloc.getAttribute("data-case")) === caseAffichee) {
+      if (estVerrouillee(caseAffichee)) {
+        afficherFiche(caseAffichee);
+      } else {
+        const duree = formaterDuree(millisecondesRestantes(caseAffichee));
+        const element = document.getElementById("duree-restante");
+        if (element && duree) element.textContent = duree;
+      }
+    }
+    rafraichirCalendrier();
+  }, 1000);
+}
+
+/* ============================================================
+   ÉVÉNEMENTS GLOBAUX
+   ============================================================ */
+
+document.getElementById("grille-calendrier").addEventListener("click", (evenement) => {
+  const cible = evenement.target.closest("[data-case]");
+  if (!cible) return;
+  const numero = Number(cible.getAttribute("data-case"));
+  if (numero === NOMBRE_CASES) {
+    afficherCase24();
+  } else {
+    ouvrirCase(numero);
+  }
+});
+
+document.getElementById("vue-fiche").addEventListener("click", async (evenement) => {
+  if (evenement.target.closest('[data-action="retour-calendrier"]')) {
+    caseAffichee = null;
+    montrerVue("vue-calendrier");
+    return;
+  }
+  const etape = evenement.target.closest(".etape[data-note]");
+  if (etape && caseAffichee) {
+    const morceaux = etape.getAttribute("data-note").split(":");
+    await definirNote(caseAffichee, morceaux[0], Number(morceaux[1]));
+    return;
+  }
+  const action = evenement.target.closest("[data-action]");
+  if (!action || caseAffichee === null) return;
+  const numero = caseAffichee;
+  switch (action.getAttribute("data-action")) {
+    case "photo-camera": choisirPhoto(numero, true); break;
+    case "photo-importer": choisirPhoto(numero, false); break;
+    case "photo-supprimer": await supprimerPhoto(numero); break;
+    case "basculer-terminee": await basculerTerminee(numero); break;
+    default: break;
+  }
+});
+
+document.getElementById("vue-case24").addEventListener("click", (evenement) => {
+  if (evenement.target.closest('[data-action="retour-calendrier"]')) {
+    montrerVue("vue-calendrier");
+    return;
+  }
+  const action = evenement.target.closest("[data-action]");
+  if (!action) return;
+  switch (action.getAttribute("data-action")) {
+    case "voir-classement": afficherClassement(); break;
+    case "voir-jeu": afficherJeu(); break;
+    case "voir-resultats": afficherResultats(); break;
+    default: break;
+  }
+});
+
+document.getElementById("vue-classement").addEventListener("click", (evenement) => {
+  if (evenement.target.closest('[data-action="retour-case24"]')) afficherCase24();
+});
+
+document.getElementById("vue-resultats").addEventListener("click", (evenement) => {
+  if (evenement.target.closest('[data-action="retour-case24"]')) {
+    afficherCase24();
+    return;
+  }
+  if (evenement.target.closest('[data-action="revoir-classement"]')) afficherClassement();
+});
+
+document.getElementById("bouton-exporter").addEventListener("click", exporterDonnees);
+document.getElementById("bouton-importer").addEventListener("click", demanderFichierImport);
+
+/* ============================================================
+   DÉMARRAGE : RESTAURATION AUTOMATIQUE COMPLÈTE
+   ============================================================ */
+
+async function demarrerApplication() {
+  try {
+    etat.base = await ouvrirBase();
+    await chargerDonnees();
+    await nettoyerJeuIncoherent();
+  } catch (erreur) {
+    console.error("Impossible d’ouvrir la base de données :", erreur);
+    alert("⚠️ Impossible d’ouvrir la base de données locale. Les données enregistrées ne peuvent pas être chargées. " +
+      "Ne ferme pas l’application et réessaie (la navigation privée bloque IndexedDB).");
+  }
+  rendreCalendrier();
+  montrerVue("vue-calendrier");
+  demarrerMinuteur();
+}
+
+/* ============================================================
+   CONFIGURATION DES 23 PÂTISSIERS — À COMPLÉTER
+   ------------------------------------------------------------
+   Remplace chaque nom par le véritable pâtissier de chaque
+   case. Un même nom peut apparaître 2 ou 3 fois : le quota
+   d'utilisations de chaque pâtissier est calculé
+   automatiquement à partir de cette configuration.
+   ============================================================ */
+
+const configurationPatisseries = {
+  1: "Pâtissier 1",
+  2: "Pâtissier 2",
+  3: "Pâtissier 3",
+  4: "Pâtissier 4",
+  5: "Pâtissier 5",
+  6: "Pâtissier 6",
+  7: "Pâtissier 7",
+  8: "Pâtissier 8",
+  9: "Pâtissier 9",
+  10: "Pâtissier 10",
+  11: "Pâtissier 11",
+  12: "Pâtissier 12",
+  13: "Pâtissier 13",
+  14: "Pâtissier 14",
+  15: "Pâtissier 15",
+  16: "Pâtissier 16",
+  17: "Pâtissier 17",
+  18: "Pâtissier 18",
+  19: "Pâtissier 19",
+  20: "Pâtissier 20",
+  21: "Pâtissier 21",
+  22: "Pâtissier 22",
+  23: "Pâtissier 23"
+};
+
+demarrerApplication();
+</script>
+</body>
+</html>
